@@ -15,6 +15,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04050b;color:var(--in
 canvas#c{display:block;position:fixed;inset:0;touch-action:none;cursor:none}
 .panel{position:fixed;background:var(--glass);border:1px solid rgba(120,170,255,.18);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 12px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05060d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MicroNebule">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 </head>
 <body class="pre">
 <canvas id="c"></canvas>
@@ -1109,7 +1117,10 @@ const TITLE='micronébula',NEON=['#39ff14','#00f0ff','#ff2bd6','#fff200','#7d5cf
 const MN={pts:[],em:[],t:0,key:'',size:100,cy:0,bub:{vx:0,vy:0,seed:2.3,bb:null},bx:0,by:0,bR:0,popT:-99,regrown:true,mx:-999,my:-999,pmx:-999,pmy:-999,state:'main',regions:[],hasSave:false};
 function buildTitle(){
   mc.width=W*DPR;mc.height=H*DPR;
-  const size=Math.max(54,Math.min(W*.155,190,H*.22)),cy=Math.max(size*.75,H*.28);MN.size=size;MN.cy=cy;
+  let size=Math.max(30,Math.min(W*.155,190,H*.22));
+  // the real web font can be wider than the fallback: always fit the title inside the screen
+  {const m=document.createElement('canvas').getContext('2d');m.font=`800 ${size}px "Exo 2",system-ui,sans-serif`;const w0=m.measureText(TITLE).width;if(w0>W*.9)size*=W*.9/w0}
+  const cy=Math.max(size*.75,H*.28);MN.size=size;MN.cy=cy;
   const oh=Math.ceil(size*1.7),off=document.createElement('canvas');off.width=W;off.height=oh;const o=off.getContext('2d',{willReadFrequently:true});
   const font=`800 ${size}px "Exo 2",system-ui,sans-serif`;o.font=font;o.textBaseline='middle';o.fillStyle='#fff';
   const tw=o.measureText(TITLE).width,x0=W/2-tw/2;o.fillText(TITLE,x0,oh/2);
@@ -3689,7 +3700,7 @@ hook('key',e=>{if(!started||hangarOpen||!player.alive)return;
 addEventListener('contextmenu',e=>{if(started&&!hangarOpen&&e.target.id==='c'){e.preventDefault();fireMissile()}});
 (function(){
   const mk=(id,label,css,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=label;b.className='armb';b.style.cssText=css;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});document.body.appendChild(b)};
-  const st=document.createElement('style');st.textContent=`.armb{position:fixed;display:none;border-radius:50%;touch-action:none;font:800 10.5px "Exo 2",sans-serif;width:52px;height:52px;background:rgba(30,20,10,.6);color:#ffe0b0;border:2px solid #ffb04d;z-index:3}body.touch .armb{display:block}
+  const st=document.createElement('style');st.textContent=`.armb{position:fixed;display:none;border-radius:50%;touch-action:none;font:800 10.5px "Exo 2",sans-serif;width:52px;height:52px;background:rgba(30,20,10,.6);color:#ffe0b0;border:2px solid #ffb04d;z-index:3}body.touch .armb{display:block}body.pre .armb{display:none!important}
   #ammo{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);display:flex;gap:6px;font:700 11.5px "Exo 2",sans-serif;pointer-events:auto;z-index:2}
   #ammo span{padding:4px 8px;border-radius:8px;background:rgba(4,6,16,.72);border:1px dotted rgba(160,190,255,.35);color:#cdd8ef;cursor:pointer;white-space:nowrap}#ammo span.on{border:1.5px solid currentColor}#ammo span.empty{opacity:.45}
   @media(max-width:700px){#ammo{bottom:46px;font-size:10px}#ammo span{padding:3px 5px}#ammo .lz:not(.on){display:none}}`;
@@ -3863,5 +3874,6 @@ requestAnimationFrame(frame);
 
 </script>
 
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
