@@ -56,6 +56,13 @@ body.touch #chat{pointer-events:none}@media(pointer:coarse){#chat{pointer-events
 #tip.cargo{background:rgba(26,18,4,.85);border-color:rgba(255,200,80,.6)}
 #zoom{position:fixed;right:10px;top:220px;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:44px;height:44px;border-radius:10px;border:1px solid rgba(120,170,255,.3);background:var(--glass);color:var(--ink);font-size:22px;cursor:pointer}
+#zoom{z-index:4}
+#setm{position:absolute;right:calc(100% + 8px);bottom:0;width:200px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:rgba(6,10,22,.92);border:1px solid rgba(120,170,255,.3)}
+#setm[hidden],#fsn[hidden]{display:none}
+#zoom #setm button{width:100%;height:40px;font:700 13px "Exo 2",sans-serif;text-align:left;padding:0 12px}
+#setm #mute::after{content:' Sonido'}
+#fsn{margin:0;font-size:11.5px;line-height:1.35;color:var(--dim)}
+body.touch #setm{right:0;bottom:auto;top:calc(100% + 6px)}
 #voidv{position:fixed;inset:0;pointer-events:none;transition:box-shadow .3s}
 #hyperb{position:fixed;right:16px;bottom:70px;width:74px;height:74px;border-radius:50%;border:2px solid #5dff8f;background:rgba(10,40,20,.6);color:#c8ffd8;font:800 13px "Exo 2",sans-serif;display:none;touch-action:none}
 #dashb,#formb{position:fixed;display:none;border-radius:50%;touch-action:none;font:800 12px "Exo 2",sans-serif}
@@ -170,7 +177,7 @@ body.touch #dlg{max-width:96vw}
   <div class="row small"><span id="shipn"></span><span id="ability"></span></div>
 </div>
 <div id="mmw" class="panel"><canvas id="mini" width="360" height="360"></canvas><div>Radar · toca para navegar</div></div>
-<div id="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="mute" aria-label="Silenciar">♪</button></div>
+<div id="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="setb" aria-label="Ajustes" title="Ajustes" aria-expanded="false">⚙︎</button><div id="setm" hidden><button id="mute" aria-label="Silenciar">♪</button><button id="fsb">⛶ Pantalla completa</button><p id="fsn" hidden></p></div></div>
 <canvas id="hangar"></canvas><button id="cloakb" aria-label="Camuflaje">CAMU</button>
 <div id="chat"></div>
 <div id="track"></div>
@@ -3875,5 +3882,18 @@ requestAnimationFrame(frame);
 </script>
 
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});</script>
+<script>
+// Menú de ajustes: sonido y pantalla completa
+(()=>{const d=document,$=i=>d.getElementById(i),sb=$('setb'),m=$('setm'),b=$('fsb'),n=$('fsn'),r=d.documentElement;
+const req=r.requestFullscreen||r.webkitRequestFullscreen,exit=d.exitFullscreen||d.webkitExitFullscreen;
+const open=o=>{m.hidden=!o;n.hidden=true;sb.setAttribute('aria-expanded',o)};
+const fail=()=>{n.textContent='Este navegador no permite pantalla completa. En iPhone: Compartir → Añadir a pantalla de inicio.';n.hidden=false};
+const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
+sb.onclick=()=>{sb.blur();open(m.hidden)};
+d.addEventListener('pointerdown',e=>{if(!m.hidden&&!m.contains(e.target)&&e.target!==sb)open(false)},true);
+b.onclick=()=>{b.blur();if(!req)return fail();try{const p=on()?exit.call(d):req.call(r);if(p&&p.catch)p.catch(fail)}catch(e){fail()}};
+const upd=()=>{b.textContent=on()?'⛶ Salir de pantalla completa':'⛶ Pantalla completa'};
+d.addEventListener('fullscreenchange',upd);d.addEventListener('webkitfullscreenchange',upd)})();
+</script>
 </body>
 </html>
